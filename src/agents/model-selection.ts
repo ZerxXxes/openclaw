@@ -246,7 +246,10 @@ export function buildAllowedModelSet(params: {
     defaultModel && params.defaultProvider
       ? modelKey(params.defaultProvider, defaultModel)
       : undefined;
-  const catalogKeys = new Set(params.catalog.map((entry) => modelKey(entry.provider, entry.id)));
+  // Normalize provider IDs to match how session entries store overrides (via parseModelRef).
+  const catalogKeys = new Set(
+    params.catalog.map((entry) => modelKey(normalizeProviderId(entry.provider), entry.id)),
+  );
 
   if (allowAny) {
     if (defaultKey) {
@@ -284,7 +287,7 @@ export function buildAllowedModelSet(params: {
   }
 
   const allowedCatalog = params.catalog.filter((entry) =>
-    allowedKeys.has(modelKey(entry.provider, entry.id)),
+    allowedKeys.has(modelKey(normalizeProviderId(entry.provider), entry.id)),
   );
 
   if (allowedCatalog.length === 0 && allowedKeys.size === 0) {
